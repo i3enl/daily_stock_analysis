@@ -33,11 +33,11 @@ Regenerate the checked-in machine-consumable artifacts:
 npm run --prefix tools/design-md generate
 ```
 
-The checked-in `design-tokens.json` file is the DTCG export for token consumers that can ingest W3C-style design tokens. The checked-in `design-theme.css` file is a normalized Tailwind v4 `@theme` block that downstream UI or artifact renderers can adapt in a later integration slice.
+The checked-in `design-tokens.json` file is the DTCG export for token consumers that can ingest W3C-style design tokens. The checked-in `design-theme.css` file is a normalized Tailwind v4 `@theme` block for downstream UI or artifact renderers. The Web report surface mirrors the generated token export into namespaced `--dsa-report-*` CSS variables and protects that bridge with `apps/dsa-web/tests/report-design-tokens.test.ts`.
 
 ## Rollback
 
-This slice is source-only. To roll back, revert:
+To roll back the design contract, generated exports, and first Web report-token bridge, revert:
 
 - `DESIGN.md`
 - `tools/design-md/package.json`
@@ -46,10 +46,12 @@ This slice is source-only. To roll back, revert:
 - `tools/design-md/trim-trailing-blank-lines.mjs`
 - `design-tokens.json`
 - `design-theme.css`
+- `apps/dsa-web/src/index.css`
+- `apps/dsa-web/tests/report-design-tokens.test.ts`
 - `docs/report-design-system.md`
-- the matching `docs/CHANGELOG.md` entry
+- the matching `docs/CHANGELOG.md` entries
 
-No service restart, deployment, database migration, runtime config change, or notification send is required.
+No service restart, deployment, database migration, runtime config change, or notification send is required. The Web token bridge changes only affect rendered UI after a rebuilt Web bundle is shipped.
 
 ## Follow-up integration
 
@@ -57,7 +59,7 @@ Future slices can wire the exported tokens into:
 
 1. PDF/report templates for typography, spacing, and card hierarchy.
 2. PNG/card renderers for mobile-scannable analyst summaries.
-3. Web report surfaces where existing Tailwind/CSS variables can map to the contract.
+3. Additional Web report surfaces beyond the current report card and market-review Markdown bridge.
 4. Agent prompts that need a stable visual authority before generating or reviewing report artifacts.
 
 Each integration should keep generated artifacts English-only by default for Ben-facing output, preserve semantic signal colors, and add focused visual proof such as before/after screenshots or exported sample PDFs when the renderer changes.
